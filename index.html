@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>જનરલ નોલેજ ક્વિઝ - Devendra Ramanuj</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --card-bg: rgba(22, 33, 62, 0.95);
+            --primary: #e94560;
+            --secondary: #0f3460;
+            --text: #ffffff;
+            --correct: #2ecc71;
+            --wrong: #e74c3c;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Hind Vadodara', sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#252545 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .app-container {
+            background: var(--card-bg);
+            border: 2px solid var(--secondary);
+            border-radius: 20px;
+            width: 95%;
+            max-width: 450px;
+            padding: 25px;
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.2);
+            position: relative;
+            text-align: center;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #bdc3c7;
+        }
+
+        .score-box {
+            background: var(--primary);
+            padding: 2px 10px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .timer-wrap {
+            width: 100%;
+            height: 5px;
+            background: #333;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #f1c40f, #e67e22);
+            transition: width 1s linear;
+        }
+
+        .question {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .opt-btn {
+            background: var(--secondary);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: #16213e;
+            transform: scale(1.02);
+            border-color: var(--primary);
+        }
+
+        .correct { background: var(--correct) !important; border-color: var(--correct) !important; color: #000; }
+        .wrong { background: var(--wrong) !important; border-color: var(--wrong) !important; color: white; }
+
+        .lifelines {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #333;
+        }
+
+        .life-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 5px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .life-btn:disabled { opacity: 0.3; cursor: not-allowed; border-color: gray; color: gray; }
+
+        .screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+        
+        .big-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        .hidden { display: none; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- Footer Style --- */
+        .footer {
+            position: fixed;
+            bottom: 10px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            font-family: sans-serif;
+            pointer-events: auto; /* લિંક પર ક્લિક કરવા માટે */
+            z-index: 100;
+        }
+        
+        .footer a {
+            color: #e94560;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media (max-width: 400px) {
+            .question { font-size: 1.2rem; }
+            .opt-btn { padding: 12px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- સ્ક્રીન ૧: શરૂઆત -->
+        <div id="start-screen" class="screen">
+            <h1 style="color: var(--primary); font-size: 3rem; margin: 0;">GK ક્વિઝ</h1>
+            <p style="font-size: 1.2rem; margin-top: 5px;">તમારું જ્ઞાન ચકાસો!</p>
+            <p>🏆 હાઈ સ્કોર: <span id="high-score">0</span></p>
+            <br>
+            <button class="big-btn" onclick="startGame()">રમવા માટે ક્લિક કરો</button>
+        </div>
+
+        <!-- સ્ક્રીન ૨: ગેમ -->
+        <div id="game-screen" class="hidden">
+            <div class="top-bar">
+                <span>પ્રશ્ન: <span id="q-num">1</span>/10</span>
+                <span class="score-box">સ્કોર: <span id="score">0</span></span>
+            </div>
+
+            <div class="timer-wrap"><div id="timer" class="timer-bar"></div></div>
+
+            <div id="question" class="question">પ્રશ્ન...</div>
+
+            <div id="options" class="options"></div>
+
+            <div class="lifelines">
+                <button id="btn-50" class="life-btn" onclick="use5050()">🎟️ 50-50</button>
+                <button id="btn-skip" class="life-btn" onclick="useSkip()">⏭️ Skip</button>
+            </div>
+        </div>
+
+        <!-- સ્ક્રીન ૩: પરિણામ -->
+        <div id="result-screen" class="hidden screen">
+            <h2>ગેમ ઓવર!</h2>
+            <p>તમારો ફાઈનલ સ્કોર</p>
+            <h1 style="font-size: 4rem; color: var(--correct); margin: 0;" id="final-score">0</h1>
+            <p id="msg" style="color: gray;">સરસ પ્રયાસ!</p>
+            <button class="big-btn" onclick="startGame()">ફરી રમો</button>
+        </div>
+
+    </div>
+
+    <!-- દેવેન્દ્રભાઈનું ક્રેડિટ સેક્શન -->
+    <div class="footer">
+        Developed by <strong>Devendra Ramanuj</strong> | 
+        <a href="tel:9276595035">📞 9276595035</a>
+    </div>
+
+    <script>
+        // --- ડેટા ---
+        const quizData = [
+            // --- ભારતનું સામાન્ય જ્ઞાન ---
+            { q: "ભારતના બંધારણના ઘડવૈયા કોણ હતા?", options: ["ગાંધીજી", "સરદાર પટેલ", "ડૉ. ભીમરાવ આંબેડકર", "જવાહરલાલ નેહરુ"], ans: 2 },
+            { q: "ભારતનું સર્વોચ્ચ નાગરિક સન્માન કયું છે?", options: ["પદ્મભૂષણ", "ભારત રત્ન", "પરમવીર ચક્ર", "પદ્મવિભૂષણ"], ans: 1 },
+            { q: "ભારતના લોખંડી પુરુષ તરીકે કોણ ઓળખાય છે?", options: ["ભગતસિંહ", "લાલ બહાદુર શાસ્ત્રી", "સુભાષચંદ્ર બોઝ", "સરદાર પટેલ"], ans: 3 },
+            { q: "ભારતીય સેનાના ત્રણેય પાંખના વડા કોણ હોય છે?", options: ["વડાપ્રધાન", "રાષ્ટ્રપતિ", "સંરક્ષણ મંત્રી", "ચીફ ઓફ આર્મી"], ans: 1 },
+            { q: "ભારતની રાષ્ટ્રીય રમત કઈ ગણાય છે?", options: ["ક્રિકેટ", "કબડ્ડી", "હોકી", "ખો-ખો"], ans: 2 },
+            { q: "જન ગણ મન (રાષ્ટ્રગીત) કોણે લખ્યું હતું?", options: ["બંકિમચંદ્ર ચેટર્જી", "રવીન્દ્રનાથ ટાગોર", "ઝવેરચંદ મેઘાણી", "પ્રેમચંદ"], ans: 1 },
+            { q: "ભારતનું સૌથી મોટું રાજ્ય (વસ્તીની દ્રષ્ટિએ) કયું છે?", options: ["મહારાષ્ટ્ર", "ઉત્તર પ્રદેશ", "બિહાર", "રાજસ્થાન"], ans: 1 },
+            { q: "ભારતની મધ્યમાંથી કયું વૃત્ત પસાર થાય છે?", options: ["વિષુવવૃત્ત", "મકરવૃત્ત", "કર્કવૃત્ત", "ઉત્તર ધ્રુવ"], ans: 2 },
+            { q: "દિલ્હી પહેલા ભારતની રાજધાની કઈ હતી?", options: ["મુંબઈ", "કોલકાતા", "ચેન્નાઈ", "લાહોર"], ans: 1 },
+            { q: "સત્યમેવ જયતે ક્યાંથી લેવામાં આવ્યું છે?", options: ["રામાયણ", "મહાભારત", "મુંડકોપનિષદ", "ઋગ્વેદ"], ans: 2 },
+            // --- વિશ્વનું સામાન્ય જ્ઞાન ---
+            { q: "દુનિયાનો સૌથી મોટો ખંડ કયો છે?", options: ["આફ્રિકા", "યુરોપ", "એશિયા", "ઓસ્ટ્રેલિયા"], ans: 2 },
+            { q: "વિશ્વનો સૌથી મોટો મહાસાગર કયો છે?", options: ["હિંદ મહાસાગર", "એટલાન્ટિક", "પેસિફિક (પ્રશાંત)", "આર્ક્ટિક"], ans: 2 },
+            { q: "ક્ષેત્રફળની દ્રષ્ટિએ દુનિયાનો સૌથી મોટો દેશ કયો?", options: ["ચીન", "અમેરિકા", "રશિયા", "ભારત"], ans: 2 },
+            { q: "ઉગતા સૂર્યનો દેશ કોને કહેવાય છે?", options: ["જાપાન", "નોર્વે", "ભારત", "ન્યૂઝીલેન્ડ"], ans: 0 },
+            { q: "પિરામિડ કયા દેશમાં આવેલા છે?", options: ["ચીન", "ઈજીપ્ત", "રોમ", "ગ્રીસ"], ans: 1 },
+            { q: "અમેરિકાના ચલણને શું કહેવાય છે?", options: ["પાઉન્ડ", "ડોલર", "યુરો", "રૂબલ"], ans: 1 },
+            { q: "સૌથી વધુ વસ્તી ધરાવતો દેશ કયો છે?", options: ["ચીન", "ભારત", "અમેરિકા", "રશિયા"], ans: 1 },
+            { q: "ફેસબુકની સ્થાપના કોણે કરી હતી?", options: ["બિલ ગેટ્સ", "એલોન મસ્ક", "માર્ક ઝકરબર્ગ", "જેફ બેઝોસ"], ans: 2 },
+            { q: "દુનિયાની સૌથી લાંબી નદી કઈ છે?", options: ["એમેઝોન", "નાઈલ", "ગંગા", "મિસિસિપી"], ans: 1 },
+            { q: "કાંગારુ કયા દેશનું રાષ્ટ્રીય પ્રાણી છે?", options: ["ઓસ્ટ્રેલિયા", "ન્યૂઝીલેન્ડ", "આફ્રિકા", "કેનેડા"], ans: 0 },
+            // --- વિજ્ઞાન અને શોધ ---
+            { q: "ટેલિફોનની શોધ કોણે કરી હતી?", options: ["એડિસન", "ગ્રેહામ બેલ", "માર્કોની", "ન્યુટન"], ans: 1 },
+            { q: "ગુરુત્વાકર્ષણનો નિયમ કોણે આપ્યો?", options: ["આઈન્સ્ટાઈન", "ન્યુટન", "ગેલીલિયો", "ડાર્વિન"], ans: 1 },
+            { q: "શૂન્ય (૦) ની શોધ કોણે કરી હતી?", options: ["આર્યભટ્ટ", "વરાહમિહિર", "ભાસ્કરાચાર્ય", "ચાણક્ય"], ans: 0 },
+            { q: "સૂર્યમંડળનો સૌથી ગરમ ગ્રહ કયો છે?", options: ["બુધ", "શુક્ર", "મંગળ", "ગુરુ"], ans: 1 },
+            { q: "માણસ સૌપ્રથમ કયા ગ્રહ પર જવાની તૈયારી કરી રહ્યો છે?", options: ["શુક્ર", "મંગળ", "શનિ", "ચંદ્ર"], ans: 1 },
+            { q: "પેન્સિલિનની શોધ કોણે કરી હતી?", options: ["એલેક્ઝાન્ડર ફ્લેમિંગ", "લુઈ પાશ્ચર", "મેડમ ક્યુરી", "એડવર્ડ જેનર"], ans: 0 },
+            { q: "વિટામિન C સૌથી વધુ શેમાંથી મળે છે?", options: ["દૂધ", "ગાજર", "ખાટા ફળો", "કેળા"], ans: 2 },
+            { q: "પૃથ્વીની સૌથી નજીકનો તારો કયો છે?", options: ["ધ્રુવ", "સૂર્ય", "પ્રોક્સિમા સેન્ચ્યુરી", "શુક્ર"], ans: 1 },
+            { q: "પાણીનું ઉત્કલન બિંદુ કેટલું હોય છે?", options: ["૧૦૦ ડિગ્રી", "૦ ડિગ્રી", "૫૦ ડિગ્રી", "૧૮૦ ડિગ્રી"], ans: 0 },
+            { q: "લોહી લાલ રંગનું શેના કારણે હોય છે?", options: ["પ્લાઝમા", "હિમોગ્લોબિન", "કેલ્શિયમ", "આયર્ન"], ans: 1 },
+            // --- ઇતિહાસ અને વ્યક્તિ વિશેષ ---
+            { q: "આઝાદ હિંદ ફોજની રચના કોણે કરી હતી?", options: ["ભગતસિંહ", "ચંદ્રશેખર આઝાદ", "સુભાષચંદ્ર બોઝ", "ગાંધીજી"], ans: 2 },
+            { q: "મહારાણા પ્રતાપના ઘોડાનું નામ શું હતું?", options: ["ચેતક", "બાદલ", "સુલતાન", "વીરા"], ans: 0 },
+            { q: "ઝાંસીની રાણીનું મૂળ નામ શું હતું?", options: ["લક્ષ્મીબાઈ", "મણિકર્ણિકા", "જીજાબાઈ", "અહલ્યાબાઈ"], ans: 1 },
+            { q: "અકબરના દરબારના પ્રખ્યાત ગાયક કોણ હતા?", options: ["બીરબલ", "તાનસેન", "ટોડરમલ", "માનસિંહ"], ans: 1 },
+            { q: "સ્વામી વિવેકાનંદના ગુરુ કોણ હતા?", options: ["રામકૃષ્ણ પરમહંસ", "દયાનંદ સરસ્વતી", "શંકરાચાર્ય", "ચાણક્ય"], ans: 0 },
+            // --- રમત ગમત અને રેકોર્ડ્સ ---
+            { q: "ઓલિમ્પિક રમતો કેટલા વર્ષે યોજાય છે?", options: ["૨ વર્ષે", "૩ વર્ષે", "૪ વર્ષે", "૫ વર્ષે"], ans: 2 },
+            { q: "ક્રિકેટના ભગવાન તરીકે કોણ ઓળખાય છે?", options: ["વિરાટ કોહલી", "કપિલ દેવ", "સચિન તેંડુલકર", "ધોની"], ans: 2 },
+            { q: "ચેસ (શતરંજ) ની રમતમાં કુલ કેટલા ખાના હોય છે?", options: ["૬૪", "૩૨", "૫૦", "૧૦૦"], ans: 0 },
+            { q: "ફૂટબોલની રમતમાં એક ટીમમાં કેટલા ખેલાડી હોય છે?", options: ["૧૦", "૧૧", "૧૨", "૯"], ans: 1 },
+            { q: "નીરજ ચોપરા કઈ રમત સાથે સંકળાયેલા છે?", options: ["કુસ્તી", "ભાલા ફેંક", "દોડ", "બોક્સિંગ"], ans: 1 },
+            // --- અવનવું (Miscellaneous) ---
+            { q: "વર્ષનો સૌથી નાનો દિવસ કયો હોય છે?", options: ["૨૧ જૂન", "૨૨ ડિસેમ્બર", "૧૪ જાન્યુઆરી", "૨૫ ડિસેમ્બર"], ans: 1 },
+            { q: "મેઘધનુષ્યમાં કેટલા રંગો હોય છે?", options: ["૫", "૬", "૭", "૮"], ans: 2 },
+            { q: "ગાંધીજીના સમાધિ સ્થળનું નામ શું છે?", options: ["વિજય ઘાટ", "રાજ ઘાટ", "શક્તિ સ્થળ", "શાંતિવન"], ans: 1 },
+            { q: "વિશ્વ પર્યાવરણ દિવસ ક્યારે ઉજવાય છે?", options: ["૫ જૂન", "૧ મે", "૧૪ નવેમ્બર", "૨ ઓક્ટોબર"], ans: 0 },
+            { q: "શિક્ષક દિન કોની યાદમાં ઉજવાય છે?", options: ["નેહરુજી", "ગાંધીજી", "ડૉ. સર્વપલ્લી રાધાકૃષ્ણન", "સરદાર પટેલ"], ans: 2 }
+        ];
+
+        // --- સેટિંગ્સ ---
+        const TOTAL_QUESTIONS_TO_PLAY = 10;
+        const TIME_PER_QUESTION = 15;
+
+        let currentQuestions = [];
+        let qIndex = 0;
+        let score = 0;
+        let timerInterval;
+        let timeLeft;
+        let highScore = localStorage.getItem('gkHighScore') || 0;
+
+        // --- Elements ---
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const qText = document.getElementById('question');
+        const optContainer = document.getElementById('options');
+        const timerBar = document.getElementById('timer');
+        
+        document.getElementById('high-score').innerText = highScore;
+
+        // --- ગેમ લોજિક ---
+
+        function startGame() {
+            currentQuestions = quizData.sort(() => Math.random() - 0.5).slice(0, TOTAL_QUESTIONS_TO_PLAY);
+
+            qIndex = 0;
+            score = 0;
+            document.getElementById('score').innerText = score;
+            
+            document.getElementById('btn-50').disabled = false;
+            document.getElementById('btn-skip').disabled = false;
+
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            clearInterval(timerInterval);
+            resetTimer();
+
+            let currentQ = currentQuestions[qIndex];
+            document.getElementById('q-num').innerText = qIndex + 1;
+            qText.innerText = currentQ.q;
+            
+            optContainer.innerHTML = '';
+
+            currentQ.options.forEach((opt, index) => {
+                let btn = document.createElement('button');
+                btn.innerText = opt;
+                btn.classList.add('opt-btn');
+                btn.onclick = () => checkAnswer(index, currentQ.ans, btn);
+                optContainer.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function checkAnswer(selectedIndex, correctIndex, btn) {
+            clearInterval(timerInterval);
+            
+            let allBtns = optContainer.children;
+            for(let b of allBtns) b.disabled = true;
+
+            if (selectedIndex === correctIndex) {
+                btn.classList.add('correct');
+                score += 10;
+                document.getElementById('score').innerText = score;
+                if(navigator.vibrate) navigator.vibrate(50);
+            } else {
+                btn.classList.add('wrong');
+                allBtns[correctIndex].classList.add('correct');
+                if(navigator.vibrate) navigator.vibrate([100,50,100]);
+            }
+
+            setTimeout(nextQuestion, 2000);
+        }
+
+        function nextQuestion() {
+            qIndex++;
+            if (qIndex < currentQuestions.length) {
+                loadQuestion();
+            } else {
+                gameOver();
+            }
+        }
+
+        function startTimer() {
+            timeLeft = TIME_PER_QUESTION;
+            timerBar.style.width = "100%";
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                let percentage = (timeLeft / TIME_PER_QUESTION) * 100;
+                timerBar.style.width = percentage + "%";
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    let correctInd = currentQuestions[qIndex].ans;
+                    let allBtns = optContainer.children;
+                    if(allBtns[correctInd]) allBtns[correctInd].classList.add('correct');
+                    for(let b of allBtns) b.disabled = true;
+                    setTimeout(nextQuestion, 2000);
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            timerBar.style.width = "100%";
+        }
+
+        function gameOver() {
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+
+            let msg = document.getElementById('msg');
+            if(score > highScore) {
+                highScore = score;
+                localStorage.setItem('gkHighScore', highScore);
+                msg.innerText = "🎉 જબરદસ્ત! નવો હાઈ સ્કોર!";
+                document.getElementById('high-score').innerText = highScore;
+            } else {
+                msg.innerText = "સરસ રમત! ફરી પ્રયત્ન કરો.";
+            }
+        }
+
+        function use5050() {
+            let btn = document.getElementById('btn-50');
+            btn.disabled = true;
+
+            let correctInd = currentQuestions[qIndex].ans;
+            let allBtns = Array.from(optContainer.children);
+            let wrongBtns = allBtns.filter((b, i) => i !== correctInd);
+
+            wrongBtns.sort(() => Math.random() - 0.5);
+            wrongBtns[0].style.display = 'none';
+            wrongBtns[1].style.display = 'none';
+        }
+
+        function useSkip() {
+            document.getElementById('btn-skip').disabled = true;
+            clearInterval(timerInterval);
+            nextQuestion();
+        }
+    </script>
+</body>
+</html>
+
+
